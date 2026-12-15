@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CanSat Ground Control Software - India Space Lab</title>
+  <meta name="description" content="Production-quality aerospace telemetry dashboard for CanSat operations. Developed for India Space Lab.">
+  <!-- Google Fonts for High-Tech Aerospace Look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient Space Background Elements -->
+  <div class="grid-background"></div>
+  <div class="glow-accent top-accent"></div>
+  <div class="glow-accent bottom-accent"></div>
+
+  <div class="dashboard-wrapper">
+    <!-- Top Navigation Header -->
+    <header class="top-nav" id="top-nav-panel">
+      <div class="nav-left">
+        <div class="logo-mark">ISL</div>
+        <div class="nav-title-group">
+          <h1>CANSAT GROUND CONTROL</h1>
+          <span class="sub-title">MISSION CONTROL PANEL</span>
+        </div>
+      </div>
+      
+      <div class="nav-center">
+        <div class="status-indicator-group">
+          <div class="status-dot pulsing" id="status-dot"></div>
+          <span class="status-text" id="status-text">OFFLINE</span>
+        </div>
+        <div class="mission-name">MISSION: <span class="highlight">ISL-CANSAT-2026</span></div>
+      </div>
+
+      <div class="nav-right">
+        <div class="timer-display">
+          <span class="label">MET</span>
+          <span class="value font-mono" id="met-timer">00:00:00</span>
+        </div>
+        <div class="time-display">
+          <span class="label">UTC</span>
+          <span class="value font-mono" id="utc-clock">00:00:00</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- COLUMN 1: CONTROLS & COMMANDS -->
+      <section class="grid-col col-sidebar-left">
+        <!-- Mission Controls -->
+        <div class="control-panel panel-card" id="mission-controls-panel">
+          <h2 class="panel-header"><span class="icon">⚙</span> MISSION CONTROLS</h2>
+          <div class="panel-body">
+            <div class="control-grid">
+              <button class="btn btn-primary" id="btn-start">
+                <span class="btn-glow"></span>START TELEMETRY
+              </button>
+              <button class="btn btn-secondary" id="btn-stop" disabled>
+                <span class="btn-glow"></span>STOP TELEMETRY
+              </button>
+              <button class="btn btn-info" id="btn-sync">
+                <span class="btn-glow"></span>SYNC TIME
+              </button>
+              <button class="btn btn-info" id="btn-reset">
+                <span class="btn-glow"></span>RESET PACKETS
+              </button>
+              <button class="btn btn-success" id="btn-export-csv">
+                <span class="btn-glow"></span>EXPORT CSV
+              </button>
+              <button class="btn btn-success" id="btn-export-graph">
+                <span class="btn-glow"></span>EXPORT GRAPH
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Command Panel -->
+        <div class="control-panel panel-card" id="command-panel">
+          <h2 class="panel-header"><span class="icon">⚡</span> CANSAT COMMAND PANEL</h2>
+          <div class="panel-body">
+            <div class="command-grid">
+              <button class="btn btn-warning btn-alert" id="btn-separation" disabled>
+                <span class="btn-glow"></span>MANUAL SEPARATION
+              </button>
+              <button class="btn btn-danger btn-alert" id="btn-parachute" disabled>
+                <span class="btn-glow"></span>EMERGENCY PARACHUTE
+              </button>
+              <button class="btn btn-accent btn-alert" id="btn-redundant" disabled>
+                <span class="btn-glow"></span>REDUNDANT ACTIVATE
+              </button>
+            </div>
+            <div class="command-status-bar">
+              <span class="status-label">CMD STATUS:</span>
+              <span class="status-val font-mono warning-text" id="command-status">STANDBY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Status -->
+        <div class="status-panel panel-card" id="mission-status-panel">
+          <h2 class="panel-header"><span class="icon">📊</span> FLIGHT STATUS</h2>
+          <div class="panel-body flex-col justify-between">
+            <div class="status-row">
+              <span class="lbl">FLIGHT PHASE:</span>
+              <span class="val font-orbitron highlight" id="flight-phase">PRE-LAUNCH</span>
+            </div>
+            <div class="status-row">
+              <span class="lbl">PACKETS RCVD:</span>
+              <span class="val font-mono" id="packet-counter">0</span>
+            </div>
+            <div class="status-row">
+              <span class="lbl">ERROR CODE:</span>
+              <span class="val font-mono success-text" id="error-code">0000</span>
+            </div>
+            <div class="status-row">
+              <span class="lbl">MISSION HEALTH:</span>
+              <span class="val font-mono info-text" id="mission-health">100.0%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 2: TELEMETRY & GRAPHICS (CENTER WIDE) -->
+      <section class="grid-col col-main">
+        <!-- Telemetry Cards -->
+        <div class="telemetry-section" id="telemetry-grid">
+          <!-- Altitude -->
+          <div class="telemetry-card">
+            <span class="card-label">ALTITUDE</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-altitude">0.00</span>
+              <span class="card-unit">m</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax">MAX: <span id="max-altitude">0.0</span></span>
+              <span class="card-trend upward" id="trend-altitude">⬈ 0.0m/s</span>
+            </div>
+          </div>
+
+          <!-- Temperature -->
+          <div class="telemetry-card">
+            <span class="card-label">TEMPERATURE</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-temp">0.0</span>
+              <span class="card-unit">°C</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax">MAX: <span id="max-temp">0.0</span></span>
+              <span class="card-trend steady" id="trend-temp">➞ 0.0/s</span>
+            </div>
+          </div>
+
+          <!-- Pressure -->
+          <div class="telemetry-card">
+            <span class="card-label">PRESSURE</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-pressure">0</span>
+              <span class="card-unit">Pa</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax">MIN: <span id="min-pressure">101325</span></span>
+              <span class="card-trend downward" id="trend-pressure">⬊ 0Pa/s</span>
+            </div>
+          </div>
+
+          <!-- Battery -->
+          <div class="telemetry-card">
+            <span class="card-label">BATTERY CAPACITY</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-battery">100</span>
+              <span class="card-unit">%</span>
+            </div>
+            <div class="card-footer">
+              <div class="battery-bar-container">
+                <div class="battery-bar" id="battery-fill" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Voltage -->
+          <div class="telemetry-card">
+            <span class="card-label">BUS VOLTAGE</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-voltage">5.00</span>
+              <span class="card-unit">V</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax">DEV: <span id="dev-voltage">0.00</span></span>
+              <span class="card-trend steady">±0.01</span>
+            </div>
+          </div>
+
+          <!-- GPS Latitude -->
+          <div class="telemetry-card">
+            <span class="card-label">GPS LATITUDE</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron smaller" id="val-lat">13.0827</span>
+              <span class="card-unit">°N</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax font-mono">LOCK: 3D/8 SAT</span>
+            </div>
+          </div>
+
+          <!-- GPS Longitude -->
+          <div class="telemetry-card">
+            <span class="card-label">GPS LONGITUDE</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron smaller" id="val-long">80.2707</span>
+              <span class="card-unit">°E</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax font-mono">HDOP: 0.82</span>
+            </div>
+          </div>
+
+          <!-- Velocity -->
+          <div class="telemetry-card">
+            <span class="card-label">DESCENT VELOCITY</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-speed">0.0</span>
+              <span class="card-unit">m/s</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax">MAX: <span id="max-speed">0.0</span></span>
+              <span class="card-trend steady" id="trend-speed">➞ 0.0</span>
+            </div>
+          </div>
+
+          <!-- Packet count -->
+          <div class="telemetry-card">
+            <span class="card-label">PCKT COUNTER</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-packet">0</span>
+              <span class="card-unit">PKT</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax">LOSS: <span id="pkt-loss">0.0%</span></span>
+            </div>
+          </div>
+
+          <!-- Signal Strength -->
+          <div class="telemetry-card">
+            <span class="card-label">RSSI (SIGNAL)</span>
+            <div class="card-value-group">
+              <span class="card-value font-orbitron" id="val-rssi">-35</span>
+              <span class="card-unit">dBm</span>
+            </div>
+            <div class="card-footer">
+              <span class="card-minmax font-mono" id="rssi-quality">EXCELLENT</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Graphs -->
+        <div class="graphs-section">
+          <!-- Altitude Graph -->
+          <div class="graph-card panel-card">
+            <div class="panel-header">ALTITUDE PROFILE (m)</div>
+            <div class="canvas-container">
+              <canvas id="chart-altitude"></canvas>
+            </div>
+          </div>
+          
+          <!-- Temperature Graph -->
+          <div class="graph-card panel-card">
+            <div class="panel-header">TEMPERATURE THERMAL CURVE (°C)</div>
+            <div class="canvas-container">
+              <canvas id="chart-temperature"></canvas>
+            </div>
+          </div>
+
+          <!-- Pressure Graph -->
+          <div class="graph-card panel-card">
+            <div class="panel-header">BAROMETRIC PRESSURE (Pa)</div>
+            <div class="canvas-container">
+              <canvas id="chart-pressure"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: ROTATION, POSITION & VIDEO -->
+      <section class="grid-col col-sidebar-right">
+        <!-- Orientation Panel -->
+        <div class="orientation-panel panel-card" id="gyro-panel">
+          <h2 class="panel-header"><span class="icon">✈</span> FLIGHT ATTITUDE INDICATOR</h2>
+          <div class="panel-body flex-col items-center justify-center">
+            <div class="attitude-canvas-container">
+              <canvas id="canvas-horizon" width="180" height="180"></canvas>
+            </div>
+            <div class="attitude-readouts">
+              <div class="readout-box">
+                <span class="readout-lbl">ROLL</span>
+                <span class="readout-val font-mono" id="val-roll">0.0°</span>
+              </div>
+              <div class="readout-box">
+                <span class="readout-lbl">PITCH</span>
+                <span class="readout-val font-mono" id="val-pitch">0.0°</span>
+              </div>
+              <div class="readout-box">
+                <span class="readout-lbl">YAW</span>
+                <span class="readout-val font-mono" id="val-yaw">0.0°</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GPS Tracking Panel -->
+        <div class="gps-panel panel-card" id="map-panel">
+          <h2 class="panel-header">
+            <span class="icon">⌖</span> GPS VECTOR RADAR MAP
+            <div class="map-controls">
+              <button id="btn-zoom-in" title="Zoom In">+</button>
+              <button id="btn-zoom-out" title="Zoom Out">-</button>
+              <button id="btn-center" title="Center Map">⟲</button>
+            </div>
+          </h2>
+          <div class="panel-body position-relative">
+            <div class="gps-canvas-container">
+              <canvas id="canvas-gps-map"></canvas>
+            </div>
+            <div class="gps-overlay font-mono">
+              <div>LAT: <span id="map-overlay-lat">13.0827</span></div>
+              <div>LNG: <span id="map-overlay-lng">80.2707</span></div>
+              <div>ALT: <span id="map-overlay-alt">0.0m</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Feed Placeholder -->
+        <div class="video-panel panel-card" id="video-panel">
+          <h2 class="panel-header">
+            <span class="icon">📹</span> telemetry payload video link
+            <span class="video-status flashing font-mono">● LIVE</span>
+          </h2>
+          <div class="panel-body p-0 position-relative video-feed-container">
+            <div class="video-scanlines"></div>
+            <div class="video-noise" id="video-noise-element"></div>
+            <div class="video-canvas-overlay-container">
+              <canvas id="canvas-video-feed"></canvas>
+            </div>
+            <div class="video-hud">
+              <div class="hud-top-left font-mono">REC [A]</div>
+              <div class="hud-top-right font-mono" id="video-resolution">FHD 60FPS</div>
+              <div class="hud-center-crosshair">
+                <div class="ch-line-h"></div>
+                <div class="ch-line-v"></div>
+                <div class="ch-circle"></div>
+              </div>
+              <div class="hud-bottom-left font-mono">VOLT: <span id="video-hud-volt">5.0V</span></div>
+              <div class="hud-bottom-right font-mono" id="video-hud-time">00:00:00</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Panels: Terminal Console -->
+    <section class="bottom-terminal panel-card" id="terminal-panel">
+      <h2 class="panel-header">
+        <span class="icon">💬</span> LIVE TELEMETRY DECODE CONSOLE
+        <span class="baud-rate font-mono">BAUD RATE: 9600 BPS | PORT: COM4</span>
+      </h2>
+      <div class="panel-body console-body font-mono" id="console-log">
+        <div class="log-entry system"><span class="timestamp">[14:29:55]</span> SYSTEM INITIALIZED. Ground Control System standby. Press START TELEMETRY to initiate link.</div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <div class="footer-left">
+        <span class="isl-text">INDIA SPACE LAB</span>
+        <span class="divider">|</span>
+        <span class="copyright">CanSat Ground Control Software v2.4.0-Build26</span>
+      </div>
+      <div class="footer-center">
+        <div class="satellite-ping-group">
+          <span class="ping-indicator glow-green" id="ping-indicator"></span>
+          <span class="ping-label font-mono">RX: <span id="ping-timer">0ms</span></span>
+        </div>
+      </div>
+      <div class="footer-right">
+        <span class="telemetry-protocol font-mono">PROTOCOL: AP-ISL-CANSAT-V2</span>
+        <span class="divider">|</span>
+        <span class="system-status success-text font-mono">SYS OK</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
